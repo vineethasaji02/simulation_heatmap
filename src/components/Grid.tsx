@@ -1,10 +1,11 @@
 import React from "react";
 import "./Grid.css";
-import { scaleLinear } from "d3-scale";
+import { scaleSequential } from "d3-scale";
+import { interpolateGreens } from "d3-scale-chromatic";
 
 interface GridProps {
   grid: number[][];
-  metricUnit?: string; // optional: "°C", "K", etc.
+  metricUnit?: string; // "°C", "K", etc.
 }
 
 const Grid: React.FC<GridProps> = ({ grid, metricUnit }) => {
@@ -14,19 +15,17 @@ const Grid: React.FC<GridProps> = ({ grid, metricUnit }) => {
   const min = Math.min(...flat);
   const max = Math.max(...flat);
 
-  // Custom green scale: light green → vibrant green (#06FE62)
-  const colorScale = scaleLinear<string>()
-    .domain([min, max])
-    .range(["#b9f2b9", "#06FE62"]); // light → vibrant green
+  // Light green color scale
+  const colorScale = scaleSequential(interpolateGreens).domain([min, max]);
 
-  // Decide text color based on brightness
+  // Adjust text color based on brightness
   const getTextColor = (val: number) => {
     const col = colorScale(val);
     const r = parseInt(col.slice(1, 3), 16);
     const g = parseInt(col.slice(3, 5), 16);
     const b = parseInt(col.slice(5, 7), 16);
     const brightness = (r * 299 + g * 587 + b * 114) / 1000;
-    return brightness < 140 ? "#000" : "#000"; // the green is light enough, black text works
+    return brightness < 140 ? "#fff" : "#000";
   };
 
   return (
@@ -44,6 +43,10 @@ const Grid: React.FC<GridProps> = ({ grid, metricUnit }) => {
             >
               {val}
               {metricUnit}
+              <div className="tooltip">
+                Row: {i}, Col: {j}, Value: {val}
+                {metricUnit}
+              </div>
             </div>
           ))}
         </div>
